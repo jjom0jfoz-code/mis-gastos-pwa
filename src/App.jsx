@@ -72,7 +72,7 @@ export default function App() {
               type="month"
               value={mesSeleccionado}
               onChange={(e) => setMesSeleccionado(e.target.value)}
-              className="bg-slate-800 text-white text-[11px] font-semibold px-2 py-1.5 rounded-xl border border-slate-700 w-[122px]"
+              className="w-[168px] shrink-0 bg-slate-800 text-white text-[11px] sm:text-xs font-medium px-2 py-1.5 rounded-lg border border-slate-700"
             />
 
             <ExportButtons
