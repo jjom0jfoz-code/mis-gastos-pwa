@@ -19,11 +19,11 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  const [vista, setVista] = useState('dashboard');
-  const [feedbackAbierto, setFeedbackAbierto] = useState(false);
-  const [mesSeleccionado, setMesSeleccionado] = useState(() =>
-    new Date().toISOString().slice(0, 7)
-  );
+  const [rating, setRating] = useState(5);
+  const [feedbackType, setFeedbackType] = useState(FEEDBACK_TYPES[0]);
+  const [comment, setComment] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
 
   const perfil = useLiveQuery(() => db.perfil.get('usuario'), [], 'cargando');
   const categorias = useLiveQuery(() => db.categorias.toArray(), []) || [];
