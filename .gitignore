@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.local
+*.json
+!package.json
+!package-lock.json
+!public/manifest.json
