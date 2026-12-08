@@ -1,135 +1,118 @@
-import React, { useState } from "react";
-import { X, Send, MessageSquarePlus, Star } from "lucide-react";
+import React, { useState } from 'react';
+import { X, Star, Send, MessageSquareHeart } from 'lucide-react';
 
-const WHATSAPP_PHONE = "5219993656686";
+const WHATSAPP_NUMBER = '529993656686';
 
 const FEEDBACK_TYPES = [
-  "Sugerencia / Mejora",
-  "Error o fallo",
-  "Duda de uso",
-  "Comentario general",
+  'Sugerencia de mejora',
+  'Reporte de error',
+  'Opinión general',
+  'Idea de nueva función',
 ];
 
-export default function FeedbackModal({ isOpen, onClose, userName = "" }) {
+export default function FeedbackModal({ abierto, onClose, nombreUsuario = '' }) {
   const [rating, setRating] = useState(5);
   const [feedbackType, setFeedbackType] = useState(FEEDBACK_TYPES[0]);
-  const [comment, setComment] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [comment, setComment] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  if (!isOpen) return null;
+  if (!abierto) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanComment = comment.trim();
 
     if (!cleanComment) {
-      setErrorMsg("Escribe un comentario o sugerencia antes de enviar.");
+      setErrorMsg('Escribe un breve comentario antes de enviar.');
       return;
     }
 
-    setErrorMsg("");
+    const cleanUser = (nombreUsuario || '').trim() || 'Invitado';
 
-    const cleanUser = (userName || "").trim() || "Invitado";
-    const message = [
-      "Hola, estuve probando la app *Mis Gastos (v2.0 Beta)*",
+    const mensaje = [
+      '*Feedback - Mis Gastos v2.0 Beta*',
+      '',
       `• Usuario: ${cleanUser}`,
-      `• Calificación: ${rating}/5`,
+      `• Calificación: ${rating}/5 estrellas`,
       `• Tipo: ${feedbackType}`,
       `• Comentario: ${cleanComment}`,
-    ].join("\n");
+    ].join('\n');
 
-    const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-      message
-    )}`;
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
 
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    setComment("");
+    setComment('');
+    setErrorMsg('');
     setRating(5);
     setFeedbackType(FEEDBACK_TYPES[0]);
-    onClose();
+    onClose?.();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="feedback-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+      onClick={onClose}
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-900 p-5 text-slate-100 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
-              <MessageSquarePlus className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="feedback-modal-title"
-                className="text-base font-semibold text-white"
-              >
-                Opinar sobre Mis Gastos
-              </h2>
-              <p className="text-xs text-slate-400">
-                Tu comentario se enviará por WhatsApp
-              </p>
-            </div>
+      <div
+        className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 text-white shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Encabezado */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <MessageSquareHeart className="w-5 h-5 text-amber-400" />
+            <h2 className="text-base font-bold">Tu opinión importa</h2>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar ventana"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            aria-label="Cerrar"
           >
-            <X className="h-5 w-5" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Formulario */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {/* Calificación */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
-              Calificación general
+            <label className="block text-xs font-semibold text-slate-300 mb-2">
+              ¿Qué te parece la app hasta ahora?
             </label>
-            <div className="flex items-center gap-1.5">
-              {[1, 2, 3, 4, 5].map((value) => {
-                const active = value <= rating;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setRating(value)}
-                    aria-label={`${value} de 5 estrellas`}
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-                      active
-                        ? "border-amber-400/60 bg-amber-400/15 text-amber-400"
-                        : "border-slate-700 bg-slate-800/70 text-slate-500 hover:text-slate-300"
+            <div className="flex items-center gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  className="p-1 transition hover:scale-110"
+                  aria-label={`${star} estrellas`}
+                >
+                  <Star
+                    className={`w-7 h-7 ${
+                      star <= rating
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'text-slate-600'
                     }`}
-                  >
-                    <Star
-                      className="h-5 w-5"
-                      fill={active ? "currentColor" : "none"}
-                    />
-                  </button>
-                );
-              })}
-              <span className="ml-2 text-xs font-semibold text-amber-300">
-                {rating} / 5
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-xs text-slate-400 font-medium">
+                {rating}/5
               </span>
             </div>
           </div>
 
+          {/* Tipo de comentario */}
           <div>
-            <label
-              htmlFor="feedback-type"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Tipo de comentario
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              Categoría
             </label>
             <select
-              id="feedback-type"
               value={feedbackType}
               onChange={(e) => setFeedbackType(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-amber-400"
+              className="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
             >
               {FEEDBACK_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -139,42 +122,42 @@ export default function FeedbackModal({ isOpen, onClose, userName = "" }) {
             </select>
           </div>
 
+          {/* Comentario */}
           <div>
-            <label
-              htmlFor="feedback-comment"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Tu sugerencia o detalle
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              Cuéntame tu sugerencia o detalle
             </label>
             <textarea
-              id="feedback-comment"
               rows={4}
               value={comment}
               onChange={(e) => {
                 setComment(e.target.value);
-                if (errorMsg) setErrorMsg("");
+                if (errorMsg) setErrorMsg('');
               }}
-              placeholder="Cuéntame qué te gustaría mejorar o si notaste algo raro..."
-              className="w-full resize-none rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-amber-400"
+              placeholder="Ej. Me gustaría poder agregar otra categoría o noté un detalle en..."
+              className="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"
             />
             {errorMsg && (
-              <p className="mt-1.5 text-xs text-rose-400">{errorMsg}</p>
+              <p className="mt-1.5 text-xs text-rose-400 font-medium">
+                {errorMsg}
+              </p>
             )}
           </div>
 
+          {/* Botones */}
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-300"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition"
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send className="w-3.5 h-3.5" />
               Enviar por WhatsApp
             </button>
           </div>
